@@ -46,15 +46,26 @@ swtpm would talk directly.
 
 ## Routing
 
-| Command | Destination |
-|---|---|
-| `NV_ReadPublic`, `NV_Read` on `0x01C00002`, `0x01C0000A`, `0x01C00016` | `--ek-cert`, if given |
-| `CreatePrimary`, `ActivateCredential`, `MakeCredential` | `--host-tpm`, if given |
-| `PCR_Extend`, `PCR_Read`, `PCR_Reset`, `PCR_Event` | swtpm |
-| everything else | swtpm |
+The proxy has two modes. The synthesis steps are the same; only the
+fallback differs.
 
-PCR operations never reach the host TPM, so guest measured boot cannot dirty
-host PCR banks.
+- `--host-only`: the host TPM answers every command that is not
+  synthesized. The guest shares the host TPM's PCR banks.
+- relay mode (`--upstream`): swtpm answers, except `ActivateCredential`
+  and `MakeCredential`, which use the host TPM when one is configured and
+  fall back to swtpm on error.
+
+| Command | Host-only | Relay |
+|---|---|---|
+| `NV_ReadPublic`, `NV_Read` on the EK certificate indices | `--ek-cert` | `--ek-cert` |
+| EK `CreatePrimary`, `ReadPublic` of `0x81010001` | synthesized | synthesized |
+| `PCR_Extend` on PCR 7 | pinned | pinned |
+| other `PCR_*` | host TPM | swtpm |
+| `ActivateCredential`, `MakeCredential` | host TPM | host TPM, then swtpm |
+| everything else | host TPM | swtpm |
+
+In host-only mode the guest's PCRs are the host's PCRs. A TCG log to
+hardware PCR comparison (`tpmtool comparepcr`) therefore mismatches.
 
 ## Build and test
 
