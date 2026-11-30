@@ -90,3 +90,5 @@ sudo python3 test/realtest.py --ek-cert /etc/franken-tpm/ek-cert.der
 `test/realtest.py` uses `SWTPM_REAL` (default `/usr/bin/swtpm.real`)
 because `/usr/bin/swtpm` may be the vmw wrapper script. See
 [ARCHITECTURE.md](ARCHITECTURE.md) for the module layout and the layering.
+Detector output and the specification references are in
+[docs/verification.md](docs/verification.md).
