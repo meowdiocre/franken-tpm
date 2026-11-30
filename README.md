@@ -56,26 +56,6 @@ swtpm would talk directly.
 PCR operations never reach the host TPM, so guest measured boot cannot dirty
 host PCR banks.
 
-## What this cannot do
-
-Two parts of the design are not implementable, and the proxy does not
-pretend otherwise.
-
-**No vendor EK certificate exists on this host.** The AMD fTPM has no
-certificate at `0x01C00002`, `0x01C0000A` or `0x01C00016`. All three return
-`TPM_RC_HANDLE`. The EK key itself exists as the persistent handle
-`0x81010001`, but AMD fTPM certificates are provisioned by the OS from AMD's
-service, not stored by the firmware. `--ek-cert` can serve a certificate from
-a file, but nothing on this machine can supply a genuine AMD-signed one.
-
-**A hardware AK cannot sign a quote over guest PCRs.** `TPM2_Quote` builds
-`TPMS_ATTEST` inside the TPM, including `pcrDigest` over the selected PCRs,
-and signs that structure. A proxy cannot substitute a different digest without
-invalidating the signature, and a verifier that checks the AK's certificate
-sees the restricted-sign attributes it expects. Forwarding `Quote` to the host
-TPM therefore produces a valid signature over the *host's* PCRs, not the
-guest's.
-
 ## Build and test
 
 ```bash
@@ -93,9 +73,14 @@ because `/usr/bin/swtpm` may be the vmw wrapper script. See
 
 ## Verification
 
-![swtpm-dtc v5.2](assets/swtpm-dtc.png)
+![swtpm-dtc v3.1, v4.0, v5.0, and v5.2 results](assets/swtpm-dtc.png)
 
-The vmw lab runs NotRequiem's swtpm-dtc v5.2 in the guest. Verdict: `TPM is legit.`
+NotRequiem's swtpm-dtc v3.1, v4.0, v5.0, and v5.2 against the guest TPM.
+v5.2 accepts the AMD chain (`id:00030001` -> `PRG-RN` -> `AMDTPM`) once
+`AMDTPM` is in the guest ROOT store and returns `TPM is legit.` The older
+versions only trust Microsoft's `TrustedTpm.cab`, which does not include
+`AMDTPM`, so they return `TPM is NOT trusted (EK failed Microsoft PKI
+validation).`
 
 The routing follows the TPM 2.0 Library and the QEMU/swtpm interfaces:
 
