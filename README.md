@@ -82,6 +82,10 @@ versions only trust Microsoft's `TrustedTpm.cab`, which does not include
 `AMDTPM`, so they return `TPM is NOT trusted (EK failed Microsoft PKI
 validation).`
 
+v5.2 full output:
+
+![swtpm-dtc v5.2 full output](assets/swtpm-dtc-v5.2.png)
+
 The routing follows the TPM 2.0 Library and the QEMU/swtpm interfaces:
 
 - `NV_ReadPublic` "is used to read the public area and Name of an NV Index"
