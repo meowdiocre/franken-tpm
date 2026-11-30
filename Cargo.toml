@@ -1,0 +1,39 @@
+[package]
+name = "franken-tpm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Split-routing TPM 2.0 proxy between QEMU and swtpm"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+env_logger = "0.11"
+libc = "0.2.191"
+log = "0.4"
+nix = { version = "0.32", default-features = false, features = ["net", "socket", "uio"] }
+sha2 = "0.10"
+thiserror = "2.0"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+# groups
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+complexity = { level = "deny", priority = -1 }
+perf = { level = "deny", priority = -1 }
+style = { level = "deny", priority = -1 }
+# restriction
+dbg_macro = "deny"
+as_underscore = "deny"
+# pedantic subset that pays for itself here
+cast_lossless = "deny"
+cast_possible_wrap = "deny"
+ptr_as_ptr = "deny"
+
+[[bin]]
+name = "franken-tpm"
+path = "src/main.rs"
