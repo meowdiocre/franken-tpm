@@ -90,5 +90,29 @@ sudo python3 test/realtest.py --ek-cert /etc/franken-tpm/ek-cert.der
 `test/realtest.py` uses `SWTPM_REAL` (default `/usr/bin/swtpm.real`)
 because `/usr/bin/swtpm` may be the vmw wrapper script. See
 [ARCHITECTURE.md](ARCHITECTURE.md) for the module layout and the layering.
-Detector output and the specification references are in
-[docs/verification.md](docs/verification.md).
+
+## Verification
+
+![swtpm-dtc v5.2](assets/swtpm-dtc.png)
+
+The vmw lab runs NotRequiem's swtpm-dtc v5.2 in the guest. Verdict: `TPM is legit.`
+
+The routing follows the TPM 2.0 Library and the QEMU/swtpm interfaces:
+
+- `NV_ReadPublic` "is used to read the public area and Name of an NV Index"
+  and "no authorization is required" (Part 3, 31.6.1). The proxy serves the
+  EK certificate indices from `--ek-cert`.
+- The Name of an NV index is `nameAlg || HnameAlg(handle -> nvPublicArea)`
+  (Part 1, Table 6). The proxy emits `0x000b || SHA-256(publicArea)`.
+- `CreatePrimary` "will create and load a Primary Object" and "the sensitive
+  area is not returned" (Part 3, 24.1.1).
+- QEMU sends the data socket to swtpm as `SCM_RIGHTS` in `CMD_SET_DATAFD`
+  (QEMU 11.0.3, `backends/tpm/tpm_emulator.c`); swtpm(8) gives the TPM a
+  separate control channel.
+
+Sources: [TPM 2.0 Part 1][p1], [Part 3][p3], [QEMU 11.0.3][qemu], [swtpm(8)][swtpm].
+
+[p1]: https://trustedcomputinggroup.org/wp-content/uploads/Trusted-Platform-Module-2.0-Library-Part-1-Version-184_pub.pdf
+[p3]: https://trustedcomputinggroup.org/wp-content/uploads/Trusted-Platform-Module-2.0-Library-Part-3-Version-184_pub.pdf
+[qemu]: https://gitlab.com/qemu-project/qemu/-/blob/v11.0.3/backends/tpm/tpm_emulator.c
+[swtpm]: https://manpages.debian.org/swtpm.8
